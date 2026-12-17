@@ -48,15 +48,25 @@ Then open `http://localhost:5173` in the Quest Browser.
 
 Put the controllers down to switch to hand tracking; pick them up to switch back.
 
-## AR: two-room anchor test
+## AR: matchstick riddle
 
-**Enter AR** opens an experiment for planting objects in your home that reappear in later sessions (`src/anchor-test/`). Scan your rooms first (Quest **Settings → Physical Space → Space Setup**) and allow the spatial-data prompt.
+**Enter AR** opens a spatial riddle on your real table (`src/matches/`). Nine giant matches form a big triangle split into 4 small ones. **Remove 3 matches and still make 4 equal triangles.**
 
-- A **panel floats above your left hand**: mode, marker counts, detected walls/planes and the last message, with **Play mode**, **Scan room** and **Clear all** buttons.
-- **Plant mode:** aim the right controller / hand at a real surface (a white ring shows where) and pull the trigger / pinch to plant a marker. It's saved as a persistent anchor. Click a marker to delete it. Each marker shows its distance and whether a wall is in the way.
-- **Play mode:** markers stay hidden until you are within 3 m with no scanned wall in between; then they pop in. Click one to collect it.
-- Exit AR, re-enter (or walk to the other room) to see whether markers come back. The panel shows how many were `found`, are still `searching`, or were `not found` (retried every few seconds).
+<details><summary>Solution</summary>
+
+Think in 3D: stand the remaining 6 matches up into a pyramid on a triangle (a tetrahedron), which has 4 equal triangular faces.
+
+</details>
+
+- The board goes on the nearest table from Space Setup (or in front of you if there is none) and faces you. **Reset** puts the matches back and places the board again.
+- **Pick up a match** with a pinch (hands), the grip button or trigger (controllers), or the mouse. Matches move and rotate freely and stay where you let go.
+- **Match ends snap together** when released close to each other; yellow dots show where they will connect. The game counts triangles made of 3 joined matches.
+- **Drop a match in the matchbox** to remove it; take it out again to undo.
+- Hints appear after 2 and 4 minutes. Solving it plays a tune and fires confetti.
+- In dev, run `solveMatchPuzzle()` in the browser console to preview the win.
+
+**Enter VR** still shows the hello-world scene. The puzzle logic is tested with `npm test`.
 
 ## Where to go next
 
-Everything lives in `src/App.tsx`. Interactions use ordinary R3F pointer events (`onClick`, `onPointerEnter`, …) and work the same for mouse, controllers and hands.
+`src/App.tsx` picks the scene; the hello-world scene is `src/HelloScene.tsx`. Interactions use ordinary R3F pointer events (`onClick`, `onPointerEnter`, …) and work the same for mouse, controllers and hands.

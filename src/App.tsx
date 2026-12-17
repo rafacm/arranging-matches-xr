@@ -1,41 +1,46 @@
 import { Canvas } from '@react-three/fiber'
-import { XR, createXRStore, useXR } from '@react-three/xr'
+import { PointerEvents, XR, createXRStore, noEvents, useXR } from '@react-three/xr'
 import { HelloScene } from './HelloScene'
-import { AnchorTest } from './anchor-test/AnchorTest'
+import { MatchPuzzle } from './matches/MatchPuzzle'
+import { unlockAudio } from './matches/sounds'
 
 // Hands and controllers are rendered by default. Each one gets pointers:
-//  - controllers: a ray (pull the trigger to click) and a grab pointer
-//  - hands: a ray (pinch to click), a grab pointer and a touch pointer (poke with your index finger)
-// Anchors, hit testing and plane/mesh detection are requested by default too.
+//  - controllers: a ray (trigger) and a grab pointer (grip button)
+//  - hands: a ray (pinch at a distance), a grab pointer (pinch up close) and a touch pointer (index finger)
 // In dev on a desktop browser without WebXR, a Quest 3 emulator is injected automatically.
 const store = createXRStore()
 
-const sessionIds = new WeakMap<XRSession, number>()
-let lastSessionId = 0
-function sessionId(session: XRSession) {
-  if (!sessionIds.has(session)) sessionIds.set(session, ++lastSessionId)
-  return sessionIds.get(session)!
-}
-
 function Scenes() {
   const mode = useXR((s) => s.mode)
-  const session = useXR((s) => s.session)
-  // AR (passthrough) runs the anchor test; VR and the desktop show the hello-world scene.
-  // Keyed by session so all anchor state starts fresh with every AR session.
-  if (mode === 'immersive-ar' && session != null) {
-    return <AnchorTest key={sessionId(session)} />
-  }
-  return <HelloScene />
+  // VR shows the hello-world scene; AR (passthrough) and the desktop preview show the matchstick riddle.
+  return mode === 'immersive-vr' ? <HelloScene /> : <MatchPuzzle />
 }
 
 export function App() {
   return (
     <>
       <div className="buttons">
-        <button onClick={() => store.enterVR()}>Enter VR</button>
-        <button onClick={() => store.enterAR()}>Enter AR</button>
+        <button
+          onClick={() => {
+            unlockAudio()
+            store.enterVR()
+          }}
+        >
+          Enter VR
+        </button>
+        <button
+          onClick={() => {
+            unlockAudio()
+            store.enterAR()
+          }}
+        >
+          Enter AR
+        </button>
       </div>
-      <Canvas camera={{ position: [0, 1.6, 0.6], fov: 60 }}>
+      {/* noEvents + PointerEvents: the mouse uses the same pointer system as hands and
+          controllers, which grabbing (@react-three/handle) needs on the desktop. */}
+      <Canvas events={noEvents} camera={{ position: [0, 1.6, 0.6], fov: 60 }} onPointerDown={unlockAudio}>
+        <PointerEvents />
         <XR store={store}>
           <Scenes />
         </XR>

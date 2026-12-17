@@ -2,6 +2,7 @@ import { Suspense, useState } from 'react'
 import { type ThreeEvent } from '@react-three/fiber'
 import { useXR } from '@react-three/xr'
 import { Grid, OrbitControls, Text } from '@react-three/drei'
+import { FONT } from './font'
 
 const COLORS = ['#ff5a5f', '#ffb400', '#00a699', '#3b6ef5', '#b15cff']
 
@@ -62,7 +63,7 @@ function CounterSphere({ position, log }: { position: [number, number, number]; 
         <sphereGeometry args={[0.12, 32, 32]} />
         <meshStandardMaterial color={hovered ? '#ffffff' : '#cfd8e3'} metalness={0.3} roughness={0.3} />
       </mesh>
-      <Text position={[0, 0.22, 0]} fontSize={0.06} color="white" anchorY="bottom">
+      <Text font={FONT} position={[0, 0.22, 0]} fontSize={0.06} color="white" anchorY="bottom">
         {`clicks: ${count}`}
       </Text>
     </group>
@@ -84,13 +85,13 @@ export function HelloScene() {
       {!inSession && <OrbitControls target={[0, 1.2, -0.8]} />}
 
       <Suspense fallback={null}>
-        <Text position={[0, 1.75, -1.2]} fontSize={0.1} color="white">
+        <Text font={FONT} position={[0, 1.75, -1.2]} fontSize={0.1} color="white">
           Hello, WebXR!
         </Text>
-        <Text position={[0, 1.6, -1.2]} fontSize={0.04} color="#aab4c3" maxWidth={1.2} textAlign="center">
+        <Text font={FONT} position={[0, 1.6, -1.2]} fontSize={0.04} color="#aab4c3" maxWidth={1.2} textAlign="center">
           Pull the trigger, pinch, or poke the objects with your finger
         </Text>
-        <Text position={[0, 0.95, -0.8]} fontSize={0.04} color="#7fd1b9">
+        <Text font={FONT} position={[0, 0.95, -0.8]} fontSize={0.04} color="#7fd1b9">
           {`last: ${last}`}
         </Text>
 
