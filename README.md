@@ -1,10 +1,18 @@
 # Arranging Matches
 
-A matchstick riddle in mixed reality for the Meta Quest 3, built with [three.js](https://threejs.org), [React Three Fiber](https://r3f.docs.pmnd.rs) and [@react-three/xr](https://pmndrs.github.io/xr/docs). Nine matches on your real table form four triangles: remove three and still make four equal triangles, by picking the matches up with your hands or controllers.
+A hello-world project for kicking the tires of [three.js](https://threejs.org), [React Three Fiber](https://r3f.docs.pmnd.rs) and [@react-three/xr](https://pmndrs.github.io/xr/docs) on the Meta Quest 3 and 3S: hands, controllers, passthrough, table detection and grabbing things.
+
+To make it fun, the AR mode is a matchstick riddle. Nine matches on your real table form four triangles: remove three and still make four equal triangles, by picking the matches up with your hands or controllers.
 
 ![The nine matches forming four triangles on the table, next to the match box and the Reset button](docs/screenshot.png)
 
-## Run it
+## Try it
+
+Open **https://arranging-matches-xr.vercel.app** in the Quest Browser and tap **Enter AR** (the riddle) or **Enter VR** (the hello-world scene). On a computer the page shows a preview you can play with the mouse.
+
+The site is deployed on [Vercel](https://vercel.com): every push to `main` deploys to production, and other branches get preview URLs.
+
+## Run it locally
 
 ```sh
 npm install
@@ -13,7 +21,7 @@ npm run dev
 
 Vite prints a `Network:` URL such as `https://192.168.1.34:5173/`.
 
-## Open it on the Quest 3
+## Open your local dev server on the Quest
 
 WebXR only works on a secure origin (HTTPS or `localhost`), so the dev server uses a self-signed certificate.
 
