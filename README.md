@@ -2,6 +2,8 @@
 
 A matchstick riddle in mixed reality for the Meta Quest 3, built with [three.js](https://threejs.org), [React Three Fiber](https://r3f.docs.pmnd.rs) and [@react-three/xr](https://pmndrs.github.io/xr/docs). Nine matches on your real table form four triangles: remove three and still make four equal triangles, by picking the matches up with your hands or controllers.
 
+![The nine matches forming four triangles on the table, next to the match box and the Reset button](docs/screenshot.png)
+
 ## Run it
 
 ```sh
