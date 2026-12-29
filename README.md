@@ -8,7 +8,7 @@ To make it fun, the AR mode is a matchstick riddle. Nine matches on your real ta
 
 ## Try it
 
-Open **https://arranging-matches-xr.vercel.app** in the Quest Browser and tap **Enter AR** (the riddle) or **Enter VR** (the hello-world scene). On a computer the page shows a preview you can play with the mouse.
+Open **https://arranging-matches-xr.vercel.app** in the Quest Browser and tap **Enter AR** (the riddle) or **Enter VR** (the hello-world scene). On a computer you can play the riddle right on the page with the mouse (see below).
 
 The site is deployed on [Vercel](https://vercel.com): every push to `main` deploys to production, and other branches get preview URLs.
 
@@ -69,11 +69,23 @@ Think in 3D: stand the remaining 6 matches up into a pyramid on a triangle (a te
 </details>
 
 - The board goes on the nearest table from Space Setup (or in front of you if there is none) and faces you. **Reset** puts the matches back and places the board again.
-- **Pick up a match** with a pinch (hands), the grip button or trigger (controllers), or the mouse. Matches move and rotate freely and stay where you let go.
+- **Pick up a match** with a pinch (hands) or the grip button or trigger (controllers). Matches move and rotate freely and stay where you let go.
 - **Match ends snap together** when released close to each other; yellow dots show where they will connect. The game counts triangles made of 3 joined matches.
 - **Drop a match in the matchbox** to remove it; take it out again to undo.
 - Hints appear after 2 and 4 minutes. Solving it plays a tune and fires confetti.
-- In dev, run `solveMatchPuzzle()` in the browser console to preview the win.
+- In dev, run `solveMatchPuzzle()` in the browser console to preview the win, and `matchScreenPositions()` to get each match's ends in screen pixels (handy for scripting mouse drags).
+
+### On a computer (mouse or touchscreen)
+
+The page outside a headset plays the same riddle (`src/matches/screen.tsx`):
+
+| Do this | To |
+| --- | --- |
+| Drag the middle of a match | Slide it across the table (into the box, or back out) |
+| Drag near one end of a match | Swing that end up around the other end, to stand the match up |
+| Drop a swung end on another match's end | Join them, even if it is a bit out of reach |
+| Drag the background, or right-drag | Look around the table |
+| Scroll wheel, or pinch | Zoom |
 
 **Enter VR** still shows the hello-world scene. The puzzle logic is tested with `npm test`.
 

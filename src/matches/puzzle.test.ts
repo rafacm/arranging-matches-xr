@@ -120,3 +120,26 @@ test('the scripted solution (dev console shortcut) solves it', () => {
   playSolution(p)
   assert.deepEqual(status(p), { triangles: 4, onBoard: 6, inBox: 3, solved: true })
 })
+
+test('joining a raised end that is a few centimeters out of reach (mouse magnet) keeps the base on the table', () => {
+  const p = createTriforce()
+  for (const id of [1, 3, 5]) putInBox(p, id)
+  const baseCorner = (match: number) => endpoints(p, match)[0].clone()
+  const [c6, c7, c8] = [baseCorner(6), baseCorner(7), baseCorner(8)]
+  const centroid = c6.clone().add(c7).add(c8).divideScalar(3)
+  // Two matches lean towards a point well behind the true apex...
+  const offApex = centroid.clone().add(new Vector3(0, MATCH_LENGTH * 0.75, -0.05))
+  moveMatch(p, 2, c7, offApex)
+  moveMatch(p, 4, c8, endpoints(p, 2)[1])
+  // ...and the third is dropped right onto their tip, though it is too far away for its length.
+  const tip = endpoints(p, 4)[1].clone()
+  assert.ok(Math.abs(tip.distanceTo(c6) - MATCH_LENGTH) > 0.02, 'the tip should start out of reach')
+  detach(p, 0)
+  release(p, 0, c6, tip)
+  assert.equal(status(p).solved, true)
+  for (const corner of [c6, c7, c8]) {
+    const moved = p.matches.flatMap((m) => endpoints(p, m.id)).filter((e) => e.distanceTo(corner) < 0.04)
+    assert.ok(moved.length > 0, 'base corner still there')
+    for (const e of moved) assert.ok(e.y < MATCH_RADIUS + 0.004, `base corner lifted to ${(e.y * 100).toFixed(1)} cm`)
+  }
+})

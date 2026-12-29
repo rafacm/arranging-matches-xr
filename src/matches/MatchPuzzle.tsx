@@ -1,5 +1,6 @@
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Text } from '@react-three/drei'
+import { useThree } from '@react-three/fiber'
 import { FONT, FONT_BOLD } from '../font'
 import { useXR } from '@react-three/xr'
 import { Mesh, Object3D, Vector3 } from 'three'
@@ -15,6 +16,7 @@ import {
   status,
 } from './puzzle'
 import { Board, Button3D, Confetti, MatchBox, MatchStick, PlacedBoard } from './parts'
+import { ScreenControls } from './screen'
 import { playDrop, playSnap, playWin } from './sounds'
 
 /**
@@ -78,8 +80,8 @@ export function MatchPuzzle() {
   const onGrab = useCallback((id: number) => detach(puzzle.current, id), [])
 
   // While a match is held, show where its ends would snap.
-  const onMove = useCallback((id: number, object: Object3D) => {
-    endpointsFromTransform(object.position, object.quaternion).forEach((end, i) => {
+  const onMove = useCallback((id: number, object: Object3D, ends?: [Vector3, Vector3]) => {
+    ;(ends ?? endpointsFromTransform(object.position, object.quaternion)).forEach((end, i) => {
       const preview = previews.current[i]
       if (preview == null) return
       const target = nearestJoint(puzzle.current, end, id)
@@ -88,9 +90,9 @@ export function MatchPuzzle() {
     })
   }, [])
 
-  const onRelease = useCallback((id: number, object: Object3D) => {
+  const onRelease = useCallback((id: number, object: Object3D, ends?: [Vector3, Vector3]) => {
     previews.current.forEach((preview) => preview && (preview.visible = false))
-    const [a, b] = endpointsFromTransform(object.position, object.quaternion)
+    const [a, b] = ends ?? endpointsFromTransform(object.position, object.quaternion)
     const result = release(puzzle.current, id, a, b)
     if (result.inBox) playDrop()
     else if (result.snapped > 0) playSnap()
@@ -116,16 +118,43 @@ export function MatchPuzzle() {
     return () => void delete w.solveMatchPuzzle
   }, [])
 
+  // Dev only: matchScreenPositions() gives each match's ends and middle in CSS pixels,
+  // for driving the puzzle with scripted mouse drags.
+  const camera = useThree((s) => s.camera)
+  const canvas = useThree((s) => s.gl.domElement)
+  useEffect(() => {
+    if (!import.meta.env.DEV) return
+    const w = window as unknown as { matchScreenPositions?: () => unknown }
+    w.matchScreenPositions = () => {
+      const rect = canvas.getBoundingClientRect()
+      const toScreen = (local: Vector3, parent: Object3D) => {
+        const v = parent.localToWorld(local.clone()).project(camera)
+        return [Math.round(((v.x + 1) / 2) * rect.width), Math.round(((1 - v.y) / 2) * rect.height)]
+      }
+      return puzzle.current.matches.map((m) => {
+        const object = objects.current.get(m.id)!
+        const [a, b] = endpointsFromTransform(object.position, object.quaternion)
+        const mid = object.position
+        return { id: m.id, inBox: m.inBox, a: toScreen(a, object.parent!), b: toScreen(b, object.parent!), mid: toScreen(mid, object.parent!), heights: [a.y, b.y].map((y) => Math.round(y * 1000)) }
+      })
+    }
+    return () => void delete w.matchScreenPositions
+  }, [camera, canvas])
+
   const hint = HINTS.filter(([after]) => now - startedAt >= after).at(-1)?.[1]
   const message = info.solved
     ? 'You did it! The pyramid has 4 equal triangles.'
-    : (hint ?? 'Pinch or grip a match to pick it up. Drop 3 matches into the box.')
+    : (hint ??
+      (inSession
+        ? 'Pinch or grip a match to pick it up. Drop 3 matches into the box.'
+        : 'Drag a match to move it, or drag one of its ends to stand it up. Drop 3 matches into the box. Drag the background to look around.'))
 
   return (
     <>
       {!inSession && <color attach="background" args={['#111318']} />}
       <ambientLight intensity={0.8} />
       <directionalLight position={[1, 3, 2]} intensity={1.6} />
+      {!inSession && <ScreenControls puzzle={puzzle} objects={objects} onGrab={onGrab} onMove={onMove} onRelease={onRelease} />}
 
       <PlacedBoard placeKey={placeKey}>
         <Board />

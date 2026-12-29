@@ -15,8 +15,9 @@ import { BOX_CENTER, BOX_INNER, MATCH_LENGTH, MATCH_RADIUS } from './puzzle'
 export type MatchCallbacks = {
   register: (id: number, object: Object3D | null) => void
   onGrab: (id: number) => void
-  onMove: (id: number, object: Object3D) => void
-  onRelease: (id: number, object: Object3D) => void
+  /** `ends` overrides the ends read from the object (see ScreenControls' magnet). */
+  onMove: (id: number, object: Object3D, ends?: [Vector3, Vector3]) => void
+  onRelease: (id: number, object: Object3D, ends?: [Vector3, Vector3]) => void
 }
 
 export function MatchStick({ id, register, onGrab, onMove, onRelease }: { id: number } & MatchCallbacks) {
@@ -32,8 +33,9 @@ export function MatchStick({ id, register, onGrab, onMove, onRelease }: { id: nu
   useHandle(ref, {
     scale: false,
     multitouch: false,
-    // Poking with a fingertip should not drag matches around by accident.
-    filter: (event) => event.pointerType !== 'touch',
+    // Poking with a fingertip should not drag matches around by accident. The mouse and
+    // touchscreens ("screen-…" pointers) are handled by ScreenControls instead.
+    filter: (event) => event.pointerType !== 'touch' && !event.pointerType.startsWith('screen-'),
     apply: (state, target) => {
       defaultApply(state, target)
       if (state.first) {
@@ -140,7 +142,7 @@ export function Button3D({ label, position, onClick }: { label: string; position
 // ---------------------------------------------------------------------------
 // Puts the board on the nearest scanned table (AR) and turns it towards you.
 // Without a table (or on the desktop) it goes ~half a meter in front of you,
-// a bit below eye level. Changing `placeKey` places it again.
+// a bit below eye level; on the desktop the camera (and its orbit) aims at it. Changing `placeKey` places it again.
 // ---------------------------------------------------------------------------
 
 const MAX_TABLE_DISTANCE = 2.5
@@ -151,6 +153,7 @@ const candidate = new Vector3()
 export function PlacedBoard({ placeKey, children }: { placeKey: number; children: ReactNode }) {
   const group = useRef<Group>(null)
   const camera = useThree((s) => s.camera)
+  const get = useThree((s) => s.get)
   const inSession = useXR((s) => s.session != null)
   const tables = useXRPlanes('table')
   const tableSpaces = useRef(new Map<XRPlane, Object3D>())
@@ -202,6 +205,11 @@ export function PlacedBoard({ placeKey, children }: { placeKey: number; children
       const middle = new Vector3(0.1, 0.05, -0.05).applyEuler(board.rotation).add(board.position)
       camera.position.copy(middle).add(new Vector3(0, 0.62, 0.72).applyEuler(board.rotation))
       camera.lookAt(middle)
+      const controls = get().controls as unknown as { target: Vector3; update: () => void } | null
+      if (controls) {
+        controls.target.copy(middle)
+        controls.update()
+      }
     }
   })
 

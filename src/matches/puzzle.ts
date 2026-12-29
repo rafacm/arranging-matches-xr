@@ -193,6 +193,10 @@ export function solve(p: Puzzle, iterations = 100) {
   const active = p.matches.filter((m) => !m.inBox && m.a !== m.b)
   const degree = new Map<number, number>()
   for (const m of active) for (const id of [m.a, m.b]) degree.set(id, (degree.get(id) ?? 0) + 1)
+  // Ends lying on the table are held there by friction: they give way far less than ends in
+  // the air, so fixing a joint that is a bit off moves the raised part, not the base.
+  const weight = new Map<number, number>()
+  for (const [id, d] of degree) weight.set(id, (joint(p, id).y <= MATCH_RADIUS + 0.002 ? 0.03 : 1) / d)
   const delta = new Vector3()
   for (let i = 0; i < iterations; i++) {
     for (const m of active) {
@@ -202,8 +206,8 @@ export function solve(p: Puzzle, iterations = 100) {
       const length = delta.length()
       if (length < 1e-9) continue
       const error = (length - MATCH_LENGTH) / length
-      const wa = 1 / degree.get(m.a)!
-      const wb = 1 / degree.get(m.b)!
+      const wa = weight.get(m.a)!
+      const wb = weight.get(m.b)!
       a.addScaledVector(delta, (error * wa) / (wa + wb))
       b.addScaledVector(delta, (-error * wb) / (wa + wb))
     }
