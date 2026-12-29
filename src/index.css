@@ -62,3 +62,40 @@ body,
     bottom: auto;
   }
 }
+
+.help {
+  position: absolute;
+  left: 16px;
+  bottom: 20px;
+  z-index: 1;
+  max-width: 270px;
+  padding: 10px 14px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: #c9ced8;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 12px;
+}
+
+.help summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #7fd1b9;
+}
+
+.help ul {
+  margin: 6px 0 0;
+  padding-left: 18px;
+}
+
+.help b {
+  color: white;
+  font-weight: 600;
+}
+
+@media (max-width: 900px) {
+  .help {
+    top: 16px;
+    bottom: auto;
+  }
+}

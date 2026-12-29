@@ -11,6 +11,8 @@ import { unlockAudio } from './matches/sounds'
 const store = createXRStore()
 
 const REPO_URL = 'https://github.com/rafacm/arranging-matches-xr'
+// On narrow screens the help starts folded so it does not cover the scene.
+const OPEN_HELP = window.innerWidth > 900
 
 function Scenes() {
   const mode = useXR((s) => s.mode)
@@ -39,6 +41,24 @@ export function App() {
           Enter AR
         </button>
       </div>
+      {/* Outside a headset; in an immersive session the page itself is not visible. */}
+      <details className="help" open={OPEN_HELP}>
+        <summary>How to play with a mouse</summary>
+        <ul>
+          <li>
+            <b>Drag a match</b> to slide it, or drop it into the box
+          </li>
+          <li>
+            <b>Drag near an end</b> to stand the match up
+          </li>
+          <li>
+            <b>Drop that end on another match's end</b> to join them
+          </li>
+          <li>
+            <b>Drag the background</b> to look around, <b>scroll</b> to zoom
+          </li>
+        </ul>
+      </details>
       <a className="repo-link" href={REPO_URL} target="_blank" rel="noreferrer">
         <svg viewBox="0 0 16 16" width="18" height="18" aria-hidden="true">
           <path

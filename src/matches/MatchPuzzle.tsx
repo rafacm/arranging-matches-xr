@@ -145,9 +145,8 @@ export function MatchPuzzle() {
   const message = info.solved
     ? 'You did it! The pyramid has 4 equal triangles.'
     : (hint ??
-      (inSession
-        ? 'Pinch or grip a match to pick it up. Drop 3 matches into the box.'
-        : 'Drag a match to move it, or drag one of its ends to stand it up. Drop 3 matches into the box. Drag the background to look around.'))
+      // On a computer, the mouse controls are explained in a panel on the page (App).
+      (inSession ? 'Pinch or grip a match to pick it up. Drop 3 matches into the box.' : 'Drop 3 matches into the box.'))
 
   return (
     <>
