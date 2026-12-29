@@ -33,3 +33,32 @@ body,
 .buttons button:hover {
   background: #5584ff;
 }
+
+.repo-link {
+  position: absolute;
+  right: 20px;
+  bottom: 20px;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: 14px;
+  color: #c9ced8;
+  text-decoration: none;
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+}
+
+.repo-link:hover {
+  color: white;
+  background: rgba(255, 255, 255, 0.14);
+}
+
+/* On narrow screens the bottom row belongs to the Enter VR / Enter AR buttons. */
+@media (max-width: 600px) {
+  .repo-link {
+    top: 16px;
+    bottom: auto;
+  }
+}
